@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d37">
+  <title>SmartVoyage · 旅行助手</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css?v=map-3">
+  <script src="/static/vendor/leaflet/leaflet.js" defer></script>
+  <script src="/static/place-map.js?v=map-4" defer></script>
+  <script src="/static/app.js?v=stream-1" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/></symbol>
+    <symbol id="send-arrow" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18h11a3.5 3.5 0 1 0-.7-6.9 5.5 5.5 0 0 0-10.5.9A3 3 0 0 0 7 18Z"/><path d="M4.5 5.5 3 4m4 3V3m-4 8H1"/></symbol>
+    <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18l-2 3m10-3 2 3M9 14h.01m6 0h.01"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="旅行助手设置">
+      <div class="brand">
+        <span class="brand-icon"><svg><use href="#compass"/></svg></span>
+        <div><strong>SmartVoyage</strong><small>旅行助手</small></div>
+      </div>
+      <section class="history-section"><button type="button" id="new-session">＋ 新建对话</button><h2>历史对话</h2><div id="history-list"><small>暂无历史对话</small></div></section>
+      <button type="button" id="show-memory" class="memory-button"><svg><use href="#sliders"/></svg>记忆与偏好<span aria-hidden="true">›</span></button>
+    </aside>
+    <main class="main">
+      <header class="chat-top"><span>旅行对话 <small id="demo-badge" hidden>演示模式 · 示例数据</small></span>
+        <button id="open-map" class="map-action" type="button"><svg><use href="#map"/></svg>地图与攻略</button>      <section class="service-status">
+        <div class="sidebar-heading">
+          
+          <button id="refresh-agents" class="icon-button" type="button" aria-label="刷新服务状态"><svg><use href="#refresh"/></svg></button>
+        </div>
+        <ul id="agents" class="agent-list">
+          <li><span>天气</span><small>检测中</small></li>
+          <li><span>票务</span><small>检测中</small></li>
+          <li><span>行程</span><small>检测中</small></li>
+          <li><span>攻略</span><small>检测中</small></li>
+        </ul>
+      </section>
+</header>
+      <div id="chat" class="chat-scroll">
+        <section id="welcome" class="welcome">
+          <span class="hero-icon"><svg><use href="#compass"/></svg></span>
+          <h1>下一站，想去哪？</h1>
+          <p>查天气、找车票，或为下一段旅程做准备。</p>
+          <div class="suggestions" aria-label="试试这些问题">
+            <button type="button" data-prompt="查武汉明天的天气"><svg><use href="#cloud"/></svg><strong>天气</strong><span>武汉明天的天气</span></button>
+            <button type="button" data-prompt="查明天北京到成都的二等座火车票"><svg><use href="#train"/></svg><strong>票务</strong><span>北京到成都的二等座</span></button>
+            <button type="button" data-prompt="查武汉明天的天气，如果下雨就找室内旅游团"><svg><use href="#map"/></svg><strong>行程地图</strong><span>下雨就找室内活动</span></button>
+          </div>
+        </section>
+        <section id="messages" class="messages" aria-label="对话消息" role="log" hidden></section>
+      </div>
+      <footer class="composer-area">
+        <form id="chat-form" class="composer">
+          <label class="sr-only" for="question">输入旅行问题</label>
+          <textarea id="question" rows="1" maxlength="2000" placeholder="想查什么？例如：武汉明天天气怎么样？" required></textarea>
+          <button id="send" type="submit" aria-label="发送消息"><svg><use href="#send-arrow"/></svg></button>
+        </form>
+        <p id="chat-status" class="hint" role="status">Enter 发送 · Shift + Enter 换行</p>
+      </footer>
+    </main>
+  </div>
+  <dialog id="map-dialog" aria-labelledby="map-title">
+    <div class="dialog-header">
+      <h2 id="map-title">行程地图</h2>
+      <button id="close-map" class="icon-button" type="button" aria-label="关闭地图"><svg><use href="#close"/></svg></button>
+    </div>
+    <p id="map-empty">当前会话没有地点标注。可从聊天回复打开地图，或在下方查询城市攻略。</p>
+    <div id="large-map" class="place-map" aria-label="行程大图" hidden></div>
+    <ol id="large-map-list" class="place-list"></ol>
+    <p id="large-map-notice" role="status" hidden></p>
+    <section class="guide-panel">
+      <label>
+        <input type="checkbox" id="online-places" aria-describedby="online-places-help">
+        自动联网标注新景点
+      </label>
+      <p id="online-places-help">开启后，发送攻略消息时会将正文中的城市名和景点名提交给 Photon，必要时把景点名提交给中文维基百科查坐标。</p>
+      <h3>城市攻略 <span>在线查询</span></h3>
+      <form id="guide-form">
+        <label class="sr-only" for="guide-city">目的地</label>
+        <input id="guide-city" maxlength="40" placeholder="输入城市，例如武汉" required>
+        <button class="primary" type="submit">查攻略</button>
+      </form>
+      <p id="guide-status" role="status"></p>
+      <div id="guide-results"></div>
+    </section>
+  </dialog>
+  <dialog id="memory-dialog" aria-labelledby="memory-title">
+    <div class="dialog-header">
+      <h2 id="memory-title">记忆与偏好</h2>
+      <button id="close-memory" class="icon-button" type="button" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    </div>
+    <p id="memory-summary"></p>
+    <form id="profile-form">
+      <label for="departure-city">常用出发城市</label><input id="departure-city" name="departure_city" maxlength="200" placeholder="例如：武汉">
+      <label for="train-seat">火车座席偏好</label><input id="train-seat" name="train_seat_type" maxlength="200" placeholder="例如：二等座">
+      <label for="flight-cabin">航班舱位偏好</label><input id="flight-cabin" name="flight_cabin_type" maxlength="200" placeholder="例如：经济舱">
+      <button class="primary" type="submit">保存偏好</button>
+    </form>
+    <p id="memory-status" class="notice" role="status"></p>
+    <button id="clear-memory" class="danger" type="button">清除对话和偏好</button>
+  </dialog>
+</body>
+</html>
